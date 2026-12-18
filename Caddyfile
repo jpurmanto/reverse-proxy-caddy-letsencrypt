@@ -2,34 +2,24 @@
 # Tidak perlu lagi menaruh file cert/key secara manual.
 
 # Opsional tapi disarankan: isi email agar Let's Encrypt bisa menghubungi
-# Anda jika ada masalah dengan sertifikat. Hapus tanda # pada blok di bawah.
-# {
-# 	email admin@pacitankab.go.id
-# }
-
-pacitankab.go.id {
-	encode zstd gzip
-	reverse_proxy pacitankab-web:3000
+# Anda jika ada masalah dengan sertifikat.
+{
+        email jpurmanto@pacitankab.go.id
 }
 
 # Redirect www ke domain utama (hapus blok ini kalau tidak dipakai)
-www.pacitankab.go.id {
-	redir https://pacitankab.go.id{uri} permanent
-}
+#www.pacitankab.go.id {
+#       redir https://pacitankab.go.id{uri} permanent
+#}
 
-# Aplikasi PKWP: frontend di :5173, API di :3000
-# Path /api diteruskan apa adanya (mis. /api/users -> :3000/api/users).
-# Kalau backend tidak memakai prefix /api, ganti `handle @api` menjadi
-# `handle_path /api/*` agar prefix /api dibuang.
-pkwp.pacitankab.web.id {
-	encode zstd gzip
+# Aplikasi PKWP: dashboard + API satu domain, satu upstream ke frontend nginx
+# di server app (11.11.11.52:8080). Container frontend sudah mem-proxy /api/
+# (ke backend:3000 internal) dan /uploads/ sendiri, jadi Caddy cukup
+# meneruskan semua request apa adanya. Backend :3000 dan MySQL tidak di-publish.
+apps1.pacitankab.web.id {
+        encode zstd gzip
 
-	@api path /api /api/*
-	handle @api {
-		reverse_proxy 11.11.11.52:3000
-	}
-
-	handle {
-		reverse_proxy 11.11.11.52:5173
-	}
+        # Batas upload Caddy default tidak membatasi body; longgarkan timeout
+        # bila perlu. Cukup satu reverse_proxy ke origin yang sama.
+        reverse_proxy 11.11.11.111:8080
 }
