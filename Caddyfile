@@ -16,3 +16,20 @@ pacitankab.go.id {
 www.pacitankab.go.id {
 	redir https://pacitankab.go.id{uri} permanent
 }
+
+# Aplikasi PKWP: frontend di :5173, API di :3000
+# Path /api diteruskan apa adanya (mis. /api/users -> :3000/api/users).
+# Kalau backend tidak memakai prefix /api, ganti `handle @api` menjadi
+# `handle_path /api/*` agar prefix /api dibuang.
+pkwp.pacitankab.web.id {
+	encode zstd gzip
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy 11.11.11.52:3000
+	}
+
+	handle {
+		reverse_proxy 11.11.11.52:5173
+	}
+}
