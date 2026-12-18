@@ -1,0 +1,18 @@
+# Sertifikat SSL dikelola otomatis oleh Caddy melalui Let's Encrypt (ACME).
+# Tidak perlu lagi menaruh file cert/key secara manual.
+
+# Opsional tapi disarankan: isi email agar Let's Encrypt bisa menghubungi
+# Anda jika ada masalah dengan sertifikat. Hapus tanda # pada blok di bawah.
+# {
+# 	email admin@pacitankab.go.id
+# }
+
+pacitankab.go.id {
+	encode zstd gzip
+	reverse_proxy pacitankab-web:3000
+}
+
+# Redirect www ke domain utama (hapus blok ini kalau tidak dipakai)
+www.pacitankab.go.id {
+	redir https://pacitankab.go.id{uri} permanent
+}

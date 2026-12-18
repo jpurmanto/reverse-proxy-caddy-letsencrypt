@@ -1,0 +1,5 @@
+# Sertifikat manual tidak dipakai lagi (Let's Encrypt via Caddy).
+# Jangan pernah commit private key.
+certs/
+*.pem
+*.key
